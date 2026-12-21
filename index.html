@@ -498,17 +498,17 @@ function windArrow(deg){
   // dotted arc showing the sweep from north to the wind direction.
   const to = (deg + 180) % 360;
   const rad = (to - 90) * Math.PI / 180;
-  const ax = 50 + 36 * Math.cos(rad), ay = 50 + 36 * Math.sin(rad);
+  const ax = 50 + 38 * Math.cos(rad), ay = 50 + 38 * Math.sin(rad);
   const large = to > 180 ? 1 : 0;
   return '<svg viewBox="0 0 100 100" fill="none">' +
-    '<circle cx="50" cy="50" r="44" stroke-width="3" opacity=".45"/>' +
-    '<path d="M50 14 A36 36 0 ' + large + ' 1 ' + ax.toFixed(1) + ' ' + ay.toFixed(1) +
-      '" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 7" opacity=".7"/>' +
-    '<text x="50" y="24" text-anchor="middle" font-size="12" font-weight="700" ' +
+    '<circle cx="50" cy="50" r="45" stroke-width="3" opacity=".45"/>' +
+    '<path d="M50 12 A38 38 0 ' + large + ' 1 ' + ax.toFixed(1) + ' ' + ay.toFixed(1) +
+      '" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="0.1 6.4" opacity=".75"/>' +
+    '<text x="50" y="25" text-anchor="middle" font-size="12" font-weight="700" ' +
       'fill="currentColor" stroke="none" font-family="inherit">N</text>' +
     '<g style="transform:rotate(' + to + 'deg);transform-origin:50px 50px">' +
-    '<path d="M50 22 L68 74 L50 62 L32 74 Z" fill="currentColor" stroke="none" ' +
-      'stroke-linejoin="round"/></g></svg>';
+    '<path d="M50 30 L70 70 L50 59 L30 70 Z" fill="currentColor" stroke="currentColor" ' +
+      'stroke-width="5" stroke-linejoin="round"/></g></svg>';
 }
 const WIND_DIRS = ['شمال','شمال‌شرقی','شرق','جنوب‌شرقی','جنوب','جنوب‌غربی','غرب','شمال‌غربی'];
 function aqiInfo(aqi){
