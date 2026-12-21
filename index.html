@@ -136,9 +136,19 @@
   .temp{font-size:3.4rem;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
   .temp .deg{font-size:1.7rem;font-weight:700;color:var(--ink-dim)}
   .cond{font-size:1.25rem;font-weight:700;margin-top:4px}
-  .minmax{display:flex;gap:22px;margin-top:16px;font-size:1.08rem;font-weight:500;color:var(--ink-dim)}
+  .minmax{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:1.02rem;font-weight:500;color:var(--ink-dim)}
   .minmax b{color:var(--ink);font-weight:700}
   .minmax .up{color:#ffb26b}.minmax .down{color:var(--blue)}
+  .wx-rows{margin-top:16px;border-top:1px solid var(--card-edge);padding-top:14px;
+    display:flex;flex-direction:column;gap:12px}
+  .wx-row{display:flex;align-items:center;gap:12px;font-size:1.05rem;font-weight:500;color:var(--ink-dim);line-height:1.9}
+  .wx-row b{color:var(--ink);font-weight:700}
+  .wx-row .wx-ic{width:26px;height:26px;flex:0 0 auto}
+  .wx-row .wx-ic svg{width:26px;height:26px;stroke:var(--gold)}
+  .aqi-dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto;margin:0 6px}
+  .tomorrow{display:flex;align-items:center;gap:14px}
+  .tomorrow .weather-icon{width:44px;height:44px}
+  .tomorrow .weather-icon svg{width:44px;height:44px}
 
   .message-card{
     background:linear-gradient(160deg,rgba(90,167,255,.16),rgba(255,255,255,.05) 60%);
@@ -478,6 +488,23 @@ function renderPrayers(){
   renderCountdown(new Date());
 }
 
+// Material-style line icons (same family Google Weather uses), hand-drawn SVG.
+const ICON_WIND = '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h9.5a2.5 2.5 0 1 0-2.4-3.2M2 12.5h13.5a2.5 2.5 0 1 1-2.4 3.2M3 17h6"/></svg>';
+const ICON_AQI = '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4.5"/><circle cx="12" cy="14" r="1.4"/><path d="M3 19h18"/></svg>';
+function windArrow(deg){
+  // Arrow points where the wind blows TO (direction + 180), like Google.
+  return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(' + ((deg + 180) % 360) + 'deg)"><path d="M12 3v18M6.5 8.5 12 3l5.5 5.5"/></svg>';
+}
+const WIND_DIRS = ['شمال','شمال‌شرقی','شرق','جنوب‌شرقی','جنوب','جنوب‌غربی','غرب','شمال‌غربی'];
+function aqiInfo(aqi){
+  if (aqi <= 50)  return { label:'پاک', color:'#3ecf6e' };
+  if (aqi <= 100) return { label:'قابل قبول', color:'#f5d13d' };
+  if (aqi <= 150) return { label:'ناسالم برای گروه‌های حساس', color:'#f08c2e' };
+  if (aqi <= 200) return { label:'ناسالم', color:'#e5484d' };
+  if (aqi <= 300) return { label:'بسیار ناسالم', color:'#9b5de5' };
+  return { label:'خطرناک', color:'#8e2a3c' };
+}
+
 function renderWeather(w){
   if (w.timezone && place.tz !== w.timezone){
     place.tz = w.timezone;
@@ -500,7 +527,38 @@ function renderWeather(w){
         ? '<span>دمای محسوس <b dir="ltr">' + fa(feels) + '°</b></span>' : '') +
       '<span>بیشینه <b class="up" dir="ltr">' + fa(max) + '°</b></span>' +
       '<span>کمینه <b class="down" dir="ltr">' + fa(min) + '°</b></span>' +
-    '</div>';
+    '</div>' +
+    wxRows(w);
+}
+
+function wxRows(w){
+  let rows = '';
+  const wind = w.current.wind_speed_10m, wdir = w.current.wind_direction_10m;
+  if (wind != null && wdir != null){
+    rows += '<div class="wx-row"><span class="wx-ic">' + ICON_WIND + '</span>' +
+      '<span>باد <b>' + fa(Math.round(wind)) + ' کیلومتر بر ساعت</b> از ' +
+      WIND_DIRS[Math.round(wdir / 45) % 8] + '</span>' +
+      '<span class="wx-ic">' + windArrow(wdir) + '</span></div>';
+  }
+  if (w.aqi != null){
+    const info = aqiInfo(w.aqi);
+    rows += '<div class="wx-row"><span class="wx-ic">' + ICON_AQI + '</span>' +
+      '<span>کیفیت هوا <b>' + fa(w.aqi) + '</b>، ' + info.label + '</span>' +
+      '<span class="aqi-dot" style="background:' + info.color + '"></span></div>';
+  }
+  const d = w.daily;
+  if (d && d.weather_code && d.weather_code.length > 1){
+    const tCode = d.weather_code[1];
+    const tMax = Math.round(d.temperature_2m_max[1]);
+    const tMin = Math.round(d.temperature_2m_min[1]);
+    const rain = d.precipitation_probability_max ? d.precipitation_probability_max[1] : null;
+    rows += '<div class="wx-row tomorrow"><span class="weather-icon">' + weatherIcon(tCode) + '</span>' +
+      '<span>فردا <b>' + (WEATHER_FA[tCode] || 'نامشخص') + '</b>، بیشینه <b class="up" dir="ltr">' + fa(tMax) + '°</b>' +
+      ' کمینه <b class="down" dir="ltr">' + fa(tMin) + '°</b>' +
+      (rain != null && rain >= 20 ? '، احتمال بارش <b>' + fa(rain) + '٪</b>' : '') +
+      '</span></div>';
+  }
+  return rows ? '<div class="wx-rows">' + rows + '</div>' : '';
 }
 
 function cacheKey(){ return 'baba-cache-' + place.id; }
@@ -533,15 +591,21 @@ async function refreshData(force){
     '?latitude=' + place.lat + '&longitude=' + place.lon + '&method=7';
   const weatherURL = 'https://api.open-meteo.com/v1/forecast?latitude=' + place.lat +
     '&longitude=' + place.lon +
-    '&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto';
+    '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m' +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+    '&timezone=auto&forecast_days=2';
+  const aqiURL = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + place.lat +
+    '&longitude=' + place.lon + '&current=us_aqi&timezone=auto';
   let freshTimings = null, freshTomorrow = null, freshWeather = null;
   const results = await Promise.allSettled([
-    fetchJSON(prayerURL(dd)), fetchJSON(prayerURL(ddT)), fetchJSON(weatherURL)
+    fetchJSON(prayerURL(dd)), fetchJSON(prayerURL(ddT)), fetchJSON(weatherURL), fetchJSON(aqiURL)
   ]);
-  const pRes = results[0], pTRes = results[1], wRes = results[2];
+  const pRes = results[0], pTRes = results[1], wRes = results[2], aRes = results[3];
   if (pRes.status === 'fulfilled' && pRes.value.data) freshTimings = pRes.value.data.timings;
   if (pTRes.status === 'fulfilled' && pTRes.value.data) freshTomorrow = pTRes.value.data.timings.Fajr;
   if (wRes.status === 'fulfilled' && wRes.value.current) freshWeather = wRes.value;
+  if (freshWeather && aRes.status === 'fulfilled' && aRes.value.current &&
+      aRes.value.current.us_aqi != null) freshWeather.aqi = Math.round(aRes.value.current.us_aqi);
   if (freshTimings){
     timings = freshTimings; tomorrowFajr = freshTomorrow;
     renderPrayers();
