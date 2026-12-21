@@ -2,7 +2,7 @@
 // Strategy: network-first for the page itself so updates land immediately,
 // cache only as an offline fallback. Old cache versions are deleted on
 // activate. Bump VERSION on every deploy that changes cached assets.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = 'taghvim-baba-' + VERSION;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
