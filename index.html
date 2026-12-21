@@ -68,7 +68,7 @@
   .greet-small{font-size:1.05rem;font-weight:500;color:var(--gold);letter-spacing:.01em}
   h1{font-size:3.1rem;font-weight:900;line-height:1.15;margin-top:2px;text-shadow:0 4px 30px rgba(0,0,0,.35)}
   .clock-row{display:flex;align-items:baseline;gap:14px;margin-top:10px;flex-wrap:wrap}
-  .clock{direction:ltr;unicode-bidi:isolate;display:inline-flex;flex-direction:row-reverse;align-items:baseline;font-size:3.6rem;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+  .clock{direction:ltr;unicode-bidi:isolate;display:inline-block;font-size:3.6rem;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em}
   .clock .sec{font-size:1.5rem;font-weight:700;color:var(--ink-dim)}
   .date-main{font-size:1.28rem;font-weight:700;margin-top:12px}
   .date-sub{font-size:.9rem;white-space:normal;line-height:1.9;color:var(--ink-dim);margin-top:3px;font-weight:500}
@@ -360,7 +360,7 @@ function greetFor(h){
 function renderClock(){
   const now = new Date();
   $('clockHm').textContent = fa(pad(now.getHours()) + ':' + pad(now.getMinutes()));
-  $('clockSec').textContent = fa(pad(now.getSeconds())) + ':';
+  $('clockSec').textContent = ':' + fa(pad(now.getSeconds()));
   $('greetSmall').textContent = greetFor(now.getHours());
   document.body.className = skyFor(now.getHours());
   try {
