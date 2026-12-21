@@ -494,14 +494,21 @@ function renderPrayers(){
 const ICON_WIND = '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h9.5a2.5 2.5 0 1 0-2.4-3.2M2 12.5h13.5a2.5 2.5 0 1 1-2.4 3.2M3 17h6"/></svg>';
 const ICON_AQI = '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4.5"/><circle cx="12" cy="14" r="1.4"/><path d="M3 19h18"/></svg>';
 function windArrow(deg){
-  // Compass badge: thin ring, cardinal ticks, filled needle through center.
+  // Google At-a-Glance style: navigation arrow in a ring, N at top,
+  // dotted arc showing the sweep from north to the wind direction.
+  const to = (deg + 180) % 360;
+  const rad = (to - 90) * Math.PI / 180;
+  const ax = 50 + 36 * Math.cos(rad), ay = 50 + 36 * Math.sin(rad);
+  const large = to > 180 ? 1 : 0;
   return '<svg viewBox="0 0 100 100" fill="none">' +
-    '<circle cx="50" cy="50" r="44" stroke-width="3" opacity=".5"/>' +
-    '<path d="M50 6v8M50 86v8M6 50h8M86 50h8" stroke-width="3" stroke-linecap="round" opacity=".5"/>' +
-    '<g style="transform:rotate(' + ((deg + 180) % 360) + 'deg);transform-origin:50px 50px">' +
-    '<path d="M50 16 L59 52 L50 45 L41 52 Z" fill="currentColor" stroke="none"/>' +
-    '<path d="M50 84 L55 56 L50 60 L45 56 Z" fill="currentColor" stroke="none" opacity=".35"/>' +
-    '</g><circle cx="50" cy="50" r="4" fill="currentColor" stroke="none"/></svg>';
+    '<circle cx="50" cy="50" r="44" stroke-width="3" opacity=".45"/>' +
+    '<path d="M50 14 A36 36 0 ' + large + ' 1 ' + ax.toFixed(1) + ' ' + ay.toFixed(1) +
+      '" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 7" opacity=".7"/>' +
+    '<text x="50" y="24" text-anchor="middle" font-size="12" font-weight="700" ' +
+      'fill="currentColor" stroke="none" font-family="inherit">N</text>' +
+    '<g style="transform:rotate(' + to + 'deg);transform-origin:50px 50px">' +
+    '<path d="M50 22 L68 74 L50 62 L32 74 Z" fill="currentColor" stroke="none" ' +
+      'stroke-linejoin="round"/></g></svg>';
 }
 const WIND_DIRS = ['شمال','شمال‌شرقی','شرق','جنوب‌شرقی','جنوب','جنوب‌غربی','غرب','شمال‌غربی'];
 function aqiInfo(aqi){
