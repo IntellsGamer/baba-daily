@@ -262,13 +262,13 @@ const pad = (n) => String(n).padStart(2, '0');
 const $ = (id) => document.getElementById(id);
 
 const CITIES = [
-  { id:'tehran',    name:'تهران',    lat:35.6892, lon:51.3890 },
-  { id:'mashhad',   name:'مشهد',     lat:36.2605, lon:59.6168 },
-  { id:'isfahan',   name:'اصفهان',   lat:32.6539, lon:51.6660 },
-  { id:'shiraz',    name:'شیراز',    lat:29.5918, lon:52.5837 },
-  { id:'tabriz',    name:'تبریز',    lat:38.0962, lon:46.2738 },
-  { id:'karaj',     name:'کرج',      lat:35.8400, lon:50.9391 },
-  { id:'stockholm', name:'استکهلم',  lat:59.3293, lon:18.0686 },
+  { id:'tehran',    name:'تهران',    lat:35.6892, lon:51.3890, tz:'Asia/Tehran' },
+  { id:'mashhad',   name:'مشهد',     lat:36.2605, lon:59.6168, tz:'Asia/Tehran' },
+  { id:'isfahan',   name:'اصفهان',   lat:32.6539, lon:51.6660, tz:'Asia/Tehran' },
+  { id:'shiraz',    name:'شیراز',    lat:29.5918, lon:52.5837, tz:'Asia/Tehran' },
+  { id:'tabriz',    name:'تبریز',    lat:38.0962, lon:46.2738, tz:'Asia/Tehran' },
+  { id:'karaj',     name:'کرج',      lat:35.8400, lon:50.9391, tz:'Asia/Tehran' },
+  { id:'stockholm', name:'استکهلم',  lat:59.3293, lon:18.0686, tz:'Europe/Stockholm' },
 ];
 
 const PRAYERS = [
@@ -352,6 +352,20 @@ function skyFor(h){
   if (h >= 17 && h < 20) return 'sky-dusk';
   return 'sky-night';
 }
+// Hour in the selected city's timezone, not the device's. Falls back to
+// Tehran for saved places from before tz was stored; the weather response
+// fills in the real tz for geolocated places.
+function cityHour(now){
+  const tz = place.tz || 'Asia/Tehran';
+  try {
+    const h = new Intl.DateTimeFormat('en-GB', {
+      hour:'numeric', hourCycle:'h23', timeZone: tz
+    }).format(now);
+    return parseInt(h, 10) % 24;
+  } catch(e){
+    return now.getHours();
+  }
+}
 function greetFor(h){
   if (h >= 5 && h < 12) return 'صبح بخیر';
   if (h >= 12 && h < 17) return 'روز بخیر';
@@ -362,8 +376,8 @@ function renderClock(){
   const now = new Date();
   $('clockHm').textContent = fa(pad(now.getHours()) + ':' + pad(now.getMinutes()));
   $('clockSec').textContent = ':' + fa(pad(now.getSeconds()));
-  $('greetSmall').textContent = greetFor(now.getHours());
-  document.body.className = skyFor(now.getHours());
+  $('greetSmall').textContent = greetFor(cityHour(now));
+  document.body.className = skyFor(cityHour(now));
   try {
     const parts = {};
     new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
@@ -465,6 +479,10 @@ function renderPrayers(){
 }
 
 function renderWeather(w){
+  if (w.timezone && place.tz !== w.timezone){
+    place.tz = w.timezone;
+    try { localStorage.setItem('baba-place', JSON.stringify(place)); } catch(e){}
+  }
   const code = w.current.weather_code;
   const temp = Math.round(w.current.temperature_2m);
   const feels = (w.current.apparent_temperature != null)
