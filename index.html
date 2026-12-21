@@ -559,10 +559,18 @@ function renderCityPicker(){
     if (!navigator.geolocation) return;
     geo.textContent = 'در حال یافتن…';
     navigator.geolocation.getCurrentPosition(
-      (pos) => savePlace({
-        id:'geo', name:'موقعیت فعلی',
-        lat:+pos.coords.latitude.toFixed(4), lon:+pos.coords.longitude.toFixed(4)
-      }),
+      async (pos) => {
+        const lat = +pos.coords.latitude.toFixed(4);
+        const lon = +pos.coords.longitude.toFixed(4);
+        let name = 'موقعیت فعلی';
+        try {
+          const r = await fetch('https://nominatim.openstreetmap.org/reverse?lat=' + lat + '&lon=' + lon + '&format=json&zoom=10&accept-language=fa');
+          const g = await r.json();
+          const a = g.address || {};
+          name = a.city || a.town || a.village || a.county || a.state || name;
+        } catch(e){}
+        savePlace({ id:'geo', name:name, lat:lat, lon:lon });
+      },
       () => { renderCityPicker(); },
       { timeout: 10000 }
     );
