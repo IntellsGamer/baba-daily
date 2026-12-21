@@ -147,7 +147,7 @@
   .wx-row .wx-ic svg{width:26px;height:26px;stroke:var(--gold)}
   .wx-compass{position:absolute;inset-inline-end:0;top:50%;transform:translateY(-50%);
     width:104px;height:104px}
-  .wx-compass svg{width:104px;height:104px;stroke:var(--gold)}
+  .wx-compass svg{width:104px;height:104px;stroke:var(--gold);color:var(--gold)}
   .aqi-dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto;margin:0 8px}
   .tomorrow .weather-icon{width:30px;height:30px;flex:0 0 30px;display:flex;align-items:center;justify-content:center}
   .tomorrow .weather-icon svg{width:30px;height:30px}
@@ -494,12 +494,14 @@ function renderPrayers(){
 const ICON_WIND = '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h9.5a2.5 2.5 0 1 0-2.4-3.2M2 12.5h13.5a2.5 2.5 0 1 1-2.4 3.2M3 17h6"/></svg>';
 const ICON_AQI = '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4.5"/><circle cx="12" cy="14" r="1.4"/><path d="M3 19h18"/></svg>';
 function windArrow(deg){
-  // Compass badge: ring with tick marks, arrow points where wind blows TO.
-  return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
-    '<circle cx="12" cy="12" r="9.2" opacity=".45"/>' +
-    '<path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2" opacity=".45"/>' +
-    '<g style="transform:rotate(' + ((deg + 180) % 360) + 'deg);transform-origin:12px 12px">' +
-    '<path d="M12 5.5v13M8.2 9.2 12 5.5l3.8 3.7"/></g></svg>';
+  // Compass badge: thin ring, cardinal ticks, filled needle through center.
+  return '<svg viewBox="0 0 100 100" fill="none">' +
+    '<circle cx="50" cy="50" r="44" stroke-width="3" opacity=".5"/>' +
+    '<path d="M50 6v8M50 86v8M6 50h8M86 50h8" stroke-width="3" stroke-linecap="round" opacity=".5"/>' +
+    '<g style="transform:rotate(' + ((deg + 180) % 360) + 'deg);transform-origin:50px 50px">' +
+    '<path d="M50 16 L59 52 L50 45 L41 52 Z" fill="currentColor" stroke="none"/>' +
+    '<path d="M50 84 L55 56 L50 60 L45 56 Z" fill="currentColor" stroke="none" opacity=".35"/>' +
+    '</g><circle cx="50" cy="50" r="4" fill="currentColor" stroke="none"/></svg>';
 }
 const WIND_DIRS = ['شمال','شمال‌شرقی','شرق','جنوب‌شرقی','جنوب','جنوب‌غربی','غرب','شمال‌غربی'];
 function aqiInfo(aqi){
