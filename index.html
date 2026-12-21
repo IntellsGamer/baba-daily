@@ -173,6 +173,14 @@
   .city-btn svg{width:17px;height:17px;stroke:currentColor}
   .city-btn:active{transform:scale(.96)}
   .city-btn.active{background:var(--gold);border-color:var(--gold);color:#201503}
+  .install-btn{
+    font-family:inherit;font-size:1.1rem;font-weight:900;color:#201503;
+    background:var(--gold);border:0;border-radius:999px;padding:14px 28px;
+    min-height:56px;cursor:pointer;display:flex;align-items:center;gap:10px;
+    margin:20px auto 0;box-shadow:0 8px 24px rgba(232,180,90,.35);
+  }
+  .install-btn svg{width:22px;height:22px;stroke:#201503}
+  .install-btn:active{transform:scale(.97)}
   .foot-note{text-align:center;font-size:.85rem;color:var(--ink-faint);font-weight:500;line-height:1.9}
   .err{color:#ffb26b}
   .loading{color:var(--ink-dim);font-size:1.1rem;font-weight:500;text-align:center;padding:8px 0}
@@ -263,6 +271,10 @@
 
   <nav class="rise d6" aria-label="انتخاب شهر">
     <div class="cities" id="cityPicker"></div>
+    <button id="installBtn" class="install-btn" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10.5 12 15.5l5-5M4 20h16"/></svg>
+      نصب روی گوشی
+    </button>
     <p class="foot-note" id="footNote" style="margin-top:16px">روزت پر از آرامش، بابا</p>
   </nav>
 </main>
@@ -731,6 +743,24 @@ if ('serviceWorker' in navigator) {
     });
   });
 }
+// Android Chrome install prompt: show our own big button when installable.
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  const btn = document.getElementById('installBtn');
+  if (btn) btn.style.display = 'flex';
+});
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  document.getElementById('installBtn').style.display = 'none';
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBtn').style.display = 'none';
+});
 </script>
 </body>
 </html>

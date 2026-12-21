@@ -1,6 +1,10 @@
 {
+  "id": "/",
   "name": "تقویم بابا",
   "short_name": "تقویم بابا",
+  "description": "اوقات شرعی، آب‌وهوا و پیام روزانه برای بابا",
+  "orientation": "portrait",
+  "categories": ["utilities", "lifestyle"],
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./",
