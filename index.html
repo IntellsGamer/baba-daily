@@ -140,13 +140,14 @@
   .minmax b{color:var(--ink);font-weight:700}
   .minmax .up{color:#ffb26b}.minmax .down{color:var(--blue)}
   .wx-rows{margin-top:16px;border-top:1px solid var(--card-edge);padding-top:14px;
-    display:flex;flex-direction:column;gap:12px}
+    display:flex;flex-direction:column;gap:12px;position:relative;padding-inline-end:118px}
   .wx-row{display:flex;align-items:center;gap:12px;font-size:1.05rem;font-weight:500;color:var(--ink-dim);line-height:1.9}
   .wx-row b{color:var(--ink);font-weight:700}
   .wx-row .wx-ic{width:30px;height:30px;flex:0 0 30px;display:flex;align-items:center;justify-content:center}
   .wx-row .wx-ic svg{width:26px;height:26px;stroke:var(--gold)}
-  .wx-row .wx-compass{width:38px;height:38px;flex:0 0 38px;margin-inline-start:auto}
-  .wx-row .wx-compass svg{width:38px;height:38px}
+  .wx-compass{position:absolute;inset-inline-end:0;top:50%;transform:translateY(-50%);
+    width:104px;height:104px}
+  .wx-compass svg{width:104px;height:104px;stroke:var(--gold)}
   .aqi-dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto;margin:0 8px}
   .tomorrow .weather-icon{width:30px;height:30px;flex:0 0 30px;display:flex;align-items:center;justify-content:center}
   .tomorrow .weather-icon svg{width:30px;height:30px}
@@ -537,13 +538,13 @@ function renderWeather(w){
 }
 
 function wxRows(w){
-  let rows = '';
+  let rows = '', compass = '';
   const wind = w.current.wind_speed_10m, wdir = w.current.wind_direction_10m;
   if (wind != null && wdir != null){
     rows += '<div class="wx-row"><span class="wx-ic">' + ICON_WIND + '</span>' +
       '<span>باد <b>' + fa(Math.round(wind)) + ' کیلومتر بر ساعت</b> از ' +
-      WIND_DIRS[Math.round(wdir / 45) % 8] + '</span>' +
-      '<span class="wx-ic wx-compass">' + windArrow(wdir) + '</span></div>';
+      WIND_DIRS[Math.round(wdir / 45) % 8] + '</span></div>';
+    compass = '<span class="wx-compass">' + windArrow(wdir) + '</span>';
   }
   if (w.aqi != null){
     const info = aqiInfo(w.aqi);
@@ -563,7 +564,7 @@ function wxRows(w){
       (rain != null && rain >= 20 ? '، احتمال بارش <b>' + fa(rain) + '٪</b>' : '') +
       '</span></div>';
   }
-  return rows ? '<div class="wx-rows">' + rows + '</div>' : '';
+  return rows ? '<div class="wx-rows">' + rows + compass + '</div>' : '';
 }
 
 function cacheKey(){ return 'baba-cache-' + place.id; }
